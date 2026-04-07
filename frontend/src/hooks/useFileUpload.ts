@@ -40,7 +40,7 @@ export const useFileUpload = (file: File | null) => {
         });
 
         setUploadId(data.uploadId);
-        return data;
+        return { ...data, chunkSize };
     };
 
     const uploadInParallel = async (uploadInfo: any) => {

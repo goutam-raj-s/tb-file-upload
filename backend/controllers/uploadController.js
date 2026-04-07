@@ -50,7 +50,8 @@ const initiateUpload = async (req, res) => {
       uploadId,
       s3Key: key,
       s3UploadId,
-      totalParts: numParts
+      totalParts: numParts,
+      chunkSize
     });
 
   } catch (error) {
