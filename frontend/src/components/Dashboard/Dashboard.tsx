@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import api from "../../utils/axiosConfig";
-import UploadForm from "../Upload/UploadForm";
 import { formatBytes } from "../../utils/uploadHelpers";
 
 export default function Dashboard({ onLogout }: { onLogout: () => void }) {
@@ -23,8 +23,6 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
 
   useEffect(() => {
     fetchFiles();
-    
-    // Poll every 10 seconds to catch new completed uploads nicely
     const interval = setInterval(fetchFiles, 10000);
     return () => clearInterval(interval);
   }, []);
@@ -51,52 +49,115 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
   };
 
   return (
-    <div style={{ padding: "40px 20px", maxWidth: 1000, margin: "auto", fontFamily: "sans-serif" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 30 }}>
-        <h2>My Dashboard</h2>
-        <button onClick={onLogout} style={{ padding: "8px 16px", borderRadius: 5, border: "1px solid #ccc", background: "transparent", cursor: "pointer" }}>
+    <div style={{ padding: "60px 20px", maxWidth: 1000, margin: "auto" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 40 }}>
+        <h1 style={{ fontSize: "32px", fontWeight: 700, color: "var(--foreground)", letterSpacing: "-0.5px" }}>My Dashboard</h1>
+        <button onClick={onLogout} style={{ 
+          padding: "10px 20px", 
+          borderRadius: "8px", 
+          border: "1px solid var(--border)", 
+          background: "var(--surface)", 
+          color: "var(--foreground)",
+          fontWeight: 600,
+          cursor: "pointer",
+          boxShadow: "0 1px 2px rgba(0,0,0,0.05)"
+        }}>
           Logout
         </button>
       </div>
 
-      <div style={{ marginBottom: 40 }}>
-        <UploadForm />
+      <div style={{ 
+        display: "flex", 
+        justifyContent: "space-between", 
+        alignItems: "center",
+        background: "var(--surface)",
+        padding: "24px 32px",
+        borderRadius: "16px",
+        boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+        border: "1px solid var(--border)",
+        marginBottom: 32
+      }}>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <h2 style={{ fontSize: "20px", fontWeight: 600, marginBottom: "4px" }}>Ready to share?</h2>
+          <p style={{ color: "#64748b", fontSize: "15px" }}>Upload a new file to securely store and handle vast chunks.</p>
+        </div>
+        <Link href="/upload" style={{
+          background: "var(--primary)",
+          color: "white",
+          padding: "12px 24px",
+          borderRadius: "8px",
+          fontWeight: 600,
+          boxShadow: "0 4px 14px 0 rgba(0,118,255,0.39)",
+          transition: "transform 0.2s ease, box-shadow 0.2s ease"
+        }}>
+          + New Upload
+        </Link>
       </div>
 
-      <h3>My Uploaded Files</h3>
-      {loading && files.length === 0 ? (
-        <p>Loading files...</p>
-      ) : files.length === 0 ? (
-        <p>No files uploaded yet.</p>
-      ) : (
-        <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 20 }}>
-          <thead>
-            <tr style={{ background: "#f5f5f5", textAlign: "left" }}>
-              <th style={{ padding: 12, borderBottom: "1px solid #ddd" }}>File Name</th>
-              <th style={{ padding: 12, borderBottom: "1px solid #ddd" }}>Size</th>
-              <th style={{ padding: 12, borderBottom: "1px solid #ddd" }}>Uploaded On</th>
-              <th style={{ padding: 12, borderBottom: "1px solid #ddd", textAlign: "center" }}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {files.map(file => (
-              <tr key={file._id} style={{ borderBottom: "1px solid #eaeaea" }}>
-                <td style={{ padding: 12 }}>{file.fileName}</td>
-                <td style={{ padding: 12 }}>{formatBytes(file.fileSize)}</td>
-                <td style={{ padding: 12, color: "#666" }}>{new Date(file.createdAt).toLocaleDateString()}</td>
-                <td style={{ padding: 12, display: "flex", gap: 10, justifyContent: "center" }}>
-                  <button onClick={() => handleRename(file._id, file.fileName)} style={{ padding: "6px 12px", border: "1px solid #ccc", borderRadius: 4, cursor: "pointer" }}>
-                    Rename
-                  </button>
-                  <button onClick={() => handleDelete(file._id)} style={{ padding: "6px 12px", background: "#ff4d4f", color: "white", border: "none", borderRadius: 4, cursor: "pointer" }}>
-                    Delete
-                  </button>
-                </td>
+      <div style={{
+        background: "var(--surface)",
+        borderRadius: "16px",
+        boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+        border: "1px solid var(--border)",
+        overflow: "hidden"
+      }}>
+        <div style={{ padding: "24px", borderBottom: "1px solid var(--border)" }}>
+          <h3 style={{ fontSize: "18px", fontWeight: 600 }}>My Uploaded Files</h3>
+        </div>
+
+        {loading && files.length === 0 ? (
+          <div style={{ padding: "40px", textAlign: "center", color: "#64748b" }}>Loading files...</div>
+        ) : files.length === 0 ? (
+          <div style={{ padding: "60px 40px", textAlign: "center", color: "#64748b", display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+            <div style={{ fontSize: 40 }}>📁</div>
+            <p style={{ fontSize: "16px" }}>No files uploaded yet. Start by creating a new upload!</p>
+          </div>
+        ) : (
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={{ background: "#f8fafc", textAlign: "left", fontSize: "14px", color: "#64748b", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                <th style={{ padding: "16px 24px", borderBottom: "1px solid var(--border)" }}>File Name</th>
+                <th style={{ padding: "16px 24px", borderBottom: "1px solid var(--border)" }}>Size</th>
+                <th style={{ padding: "16px 24px", borderBottom: "1px solid var(--border)" }}>Uploaded On</th>
+                <th style={{ padding: "16px 24px", borderBottom: "1px solid var(--border)", textAlign: "center" }}>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+            </thead>
+            <tbody>
+              {files.map(file => (
+                <tr key={file._id} style={{ borderBottom: "1px solid var(--border)" }}>
+                  <td style={{ padding: "20px 24px", fontWeight: 500, color: "var(--foreground)" }}>{file.fileName}</td>
+                  <td style={{ padding: "20px 24px", color: "#64748b" }}>{formatBytes(file.fileSize)}</td>
+                  <td style={{ padding: "20px 24px", color: "#64748b" }}>{new Date(file.createdAt).toLocaleDateString()}</td>
+                  <td style={{ padding: "20px 24px", display: "flex", gap: "10px", justifyContent: "center" }}>
+                    <button onClick={() => handleRename(file._id, file.fileName)} style={{ 
+                      padding: "8px 16px", 
+                      border: "1px solid var(--border)", 
+                      background: "white",
+                      borderRadius: "6px", 
+                      cursor: "pointer",
+                      fontWeight: 500,
+                      color: "var(--foreground)"
+                    }}>
+                      Rename
+                    </button>
+                    <button onClick={() => handleDelete(file._id)} style={{ 
+                      padding: "8px 16px", 
+                      background: "#fee2e2", 
+                      color: "#dc2626", 
+                      border: "none", 
+                      borderRadius: "6px", 
+                      cursor: "pointer",
+                      fontWeight: 600
+                    }}>
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
     </div>
   );
 }
