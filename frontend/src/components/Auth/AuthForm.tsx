@@ -36,7 +36,7 @@ export default function AuthForm({ onLogin }: { onLogin: () => void }) {
   };
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--background)", padding: "20px" }}>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", padding: "20px" }}>
       <div style={{ 
         width: "100%", 
         maxWidth: 420, 
