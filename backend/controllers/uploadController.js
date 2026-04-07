@@ -41,6 +41,7 @@ const initiateUpload = async (req, res) => {
       s3UploadId: s3UploadId,
       s3Key: key,
       status: 'in_progress',
+      userId: req.userId,
       uploadedParts: []
     });
 

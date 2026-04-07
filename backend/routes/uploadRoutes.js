@@ -1,6 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const uploadController = require('../controllers/uploadController');
+const authMiddleware = require('../middlewares/auth');
+
+router.use(authMiddleware); // Protect all upload routes
 
 const fileMetadataLogger = (req, res, next) => {
     console.log(`\n[${new Date().toISOString()}] ${req.method} ${req.originalUrl}`);

@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
+import api from '../utils/axiosConfig';
 import { saveUploadState, getUploadState, clearUploadState } from '../utils/idb';
 import { calculateChunkSize, calculateETA } from '../utils/uploadHelpers';
 
-const API_BASE_URL = 'http://localhost:3001/api/upload';
+// API_BASE_URL moved to axiosConfig, but keeping routes
 
 export const useFileUpload = (file: File | null) => {
     const [status, setStatus] = useState('idle');
@@ -24,7 +25,7 @@ export const useFileUpload = (file: File | null) => {
     const initiateNewUpload = async () => {
         if (!file) return;
         const chunkSize = calculateChunkSize(file.size);
-        const { data } = await axios.post(`${API_BASE_URL}/initiate-upload`, {
+        const { data } = await api.post(`/upload/initiate-upload`, {
             fileName: file.name,
             fileSize: file.size,
             chunkSize,
@@ -88,7 +89,7 @@ export const useFileUpload = (file: File | null) => {
         const chunk = file.slice(start, end);
 
         // Batch pre-signed URLs could be more efficient, but here we do single for simplicity
-        const { data } = await axios.post(`${API_BASE_URL}/get-upload-urls`, {
+        const { data } = await api.post(`/upload/get-upload-urls`, {
             uploadId: currentUploadId,
             partNumbers: [partNumber],
         });
@@ -105,7 +106,7 @@ export const useFileUpload = (file: File | null) => {
         const etag = response.headers.etag.replace(/"/g, '');
         etagsRef.current[partNumber] = etag;
         
-        await axios.post(`${API_BASE_URL}/upload-progress`, {
+        await api.post(`/upload/upload-progress`, {
             uploadId: currentUploadId,
             partNumber,
             etag,
@@ -134,7 +135,7 @@ export const useFileUpload = (file: File | null) => {
                 uploadInfo = await initiateNewUpload();
             } else {
                 setUploadId(uploadInfo.uploadId);
-                const { data } = await axios.get(`${API_BASE_URL}/upload-status`, {
+                const { data } = await api.get(`/upload/upload-status`, {
                     params: { uploadId: uploadInfo.uploadId }
                 });
                 uploadedPartsRef.current = new Set(data.uploadedParts.map((p: any) => p.partNumber));
@@ -144,7 +145,7 @@ export const useFileUpload = (file: File | null) => {
             await uploadInParallel(uploadInfo);
 
             if (!isPaused) {
-                await axios.post(`${API_BASE_URL}/complete-upload`, { uploadId: uploadInfo.uploadId });
+                await api.post(`/upload/complete-upload`, { uploadId: uploadInfo.uploadId });
                 setStatus('completed');
                 await clearUploadState();
             }
