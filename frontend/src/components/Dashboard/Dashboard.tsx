@@ -119,6 +119,7 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
                 <th style={{ padding: "16px 24px", borderBottom: "1px solid var(--border)" }}>File Name</th>
                 <th style={{ padding: "16px 24px", borderBottom: "1px solid var(--border)" }}>Size</th>
                 <th style={{ padding: "16px 24px", borderBottom: "1px solid var(--border)" }}>Uploaded On</th>
+                <th style={{ padding: "16px 24px", borderBottom: "1px solid var(--border)" }}>Time Taken</th>
                 <th style={{ padding: "16px 24px", borderBottom: "1px solid var(--border)", textAlign: "center" }}>Actions</th>
               </tr>
             </thead>
@@ -128,6 +129,11 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
                   <td style={{ padding: "20px 24px", fontWeight: 500, color: "var(--foreground)" }}>{file.fileName}</td>
                   <td style={{ padding: "20px 24px", color: "#64748b" }}>{formatBytes(file.fileSize)}</td>
                   <td style={{ padding: "20px 24px", color: "#64748b" }}>{new Date(file.createdAt).toLocaleDateString()}</td>
+                  <td style={{ padding: "20px 24px", color: "#64748b" }}>
+                    {file.status === 'completed' && file.createdAt && file.updatedAt 
+                      ? `${((new Date(file.updatedAt).getTime() - new Date(file.createdAt).getTime()) / 1000).toFixed(1)}s` 
+                      : (file.status === 'aborted' ? 'Aborted' : 'In Progress')}
+                  </td>
                   <td style={{ padding: "20px 24px", display: "flex", gap: "10px", justifyContent: "center" }}>
                     <button onClick={() => handleRename(file._id, file.fileName)} style={{ 
                       padding: "8px 16px", 

@@ -7,7 +7,7 @@ import { FileUp, Pause, Play, CheckCircle, AlertCircle, Loader2 } from 'lucide-r
 
 export default function UploadForm() {
     const [file, setFile] = useState<File | null>(null);
-    const { status, progress, speed, eta, startUpload, togglePause, isPaused } = useFileUpload(file);
+    const { status, progress, speed, eta, startUpload, togglePause, isPaused, cancelUpload, uploadedBytes, startUploadTime, endUploadTime } = useFileUpload(file);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -62,7 +62,7 @@ export default function UploadForm() {
                     </button>
                 )}
 
-                {(status === 'uploading' || status === 'paused' || status === 'completed') && (
+                {(status === 'uploading' || status === 'paused' || status === 'completed' || status === 'aborted') && (
                     <div className={styles.progressSection}>
                         <div className={styles.progressBarWrapper}>
                             <div className={styles.progressBar} style={{ width: `${progress}%` }}>
@@ -71,19 +71,32 @@ export default function UploadForm() {
                         </div>
                         
                         <div className={styles.statsRow}>
-                            <span>{progress}% Uploaded</span>
+                            <span>{formatBytes(uploadedBytes)} / {file ? formatBytes(file.size) : '0 B'} ({progress}%)</span>
                             <span>{formatSpeed(speed)}</span>
                         </div>
                         <div className={styles.statsRow}>
                             <span>ETA: {eta}</span>
                             <span>{status}</span>
                         </div>
+                        {startUploadTime && (
+                             <div className={styles.statsRow} style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '4px' }}>
+                                 <div style={{ display: 'flex', width: '100%', justifyContent: 'space-between' }}>
+                                    <span style={{ fontSize: '0.85rem', color: '#64748b' }}>Start: {startUploadTime.toLocaleTimeString()}</span>
+                                    {endUploadTime && <span style={{ fontSize: '0.85rem', color: '#64748b' }}>End: {endUploadTime.toLocaleTimeString()}</span>}
+                                    {endUploadTime && <span style={{ fontSize: '0.85rem', color: '#64748b' }}>Time Taken: {((endUploadTime.getTime() - startUploadTime.getTime()) / 1000).toFixed(1)}s</span>}
+                                 </div>
+                                 <span style={{ fontSize: '0.75rem', color: '#94a3b8', fontStyle: 'italic', marginTop: '4px' }}>*Upload speed totally depends upon your internet speed</span>
+                             </div>
+                        )}
 
-                        {status !== 'completed' && (
+                        {status !== 'completed' && status !== 'aborted' && (
                             <div className={styles.controls}>
                                 <button className={styles.pauseButton} onClick={togglePause}>
                                     {isPaused ? <Play size={20} /> : <Pause size={20} />}
                                     {isPaused ? 'Resume' : 'Pause'}
+                                </button>
+                                <button className={styles.pauseButton} onClick={cancelUpload} style={{ background: '#fef2f2', color: '#ef4444', borderColor: '#fecaca' }}>
+                                    Cancel
                                 </button>
                             </div>
                         )}
@@ -92,6 +105,13 @@ export default function UploadForm() {
                             <div className={styles.successMessage}>
                                 <CheckCircle size={20} />
                                 <span>Upload Completed Successfully!</span>
+                            </div>
+                        )}
+
+                        {status === 'aborted' && (
+                            <div className={styles.errorMessage}>
+                                <AlertCircle size={20} />
+                                <span>Upload Canceled!</span>
                             </div>
                         )}
                     </div>

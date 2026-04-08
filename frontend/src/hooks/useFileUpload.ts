@@ -13,6 +13,9 @@ export const useFileUpload = (file: File | null) => {
     const [eta, setEta] = useState('00:00');
     const [uploadId, setUploadId] = useState<string | null>(null);
     const [isPaused, setIsPaused] = useState(false);
+    const [uploadedBytes, setUploadedBytes] = useState(0);
+    const [startUploadTime, setStartUploadTime] = useState<Date | null>(null);
+    const [endUploadTime, setEndUploadTime] = useState<Date | null>(null);
 
     const abortControllerRef = useRef<AbortController | null>(null);
     const uploadedPartsRef = useRef<Set<number>>(new Set());
@@ -35,7 +38,7 @@ export const useFileUpload = (file: File | null) => {
         await saveUploadState({ 
             uploadId: data.uploadId, 
             fileName: file.name, 
-            fileSize: file.size, 
+            fileSize: file.size,
             chunkSize,
             totalParts: data.totalParts 
         });
@@ -120,6 +123,7 @@ export const useFileUpload = (file: File | null) => {
         const currentSpeed = currentBytes / elapsed;
         
         setSpeed(currentSpeed);
+        setUploadedBytes(currentBytes);
         setProgress(Math.round((uploadedPartsRef.current.size / Math.ceil(file.size / chunkSize)) * 100));
         setEta(calculateETA(file.size - currentBytes, currentSpeed));
     };
@@ -128,6 +132,8 @@ export const useFileUpload = (file: File | null) => {
         if (!file) return;
         setStatus('uploading');
         setIsPaused(false);
+        if (!startUploadTime) setStartUploadTime(new Date());
+        setEndUploadTime(null);
         try {
             let uploadInfo = await getUploadState();
             
@@ -147,6 +153,7 @@ export const useFileUpload = (file: File | null) => {
             if (!isPaused) {
                 await api.post(`/upload/complete-upload`, { uploadId: uploadInfo.uploadId });
                 setStatus('completed');
+                setEndUploadTime(new Date());
                 await clearUploadState();
             }
         } catch (error) {
@@ -164,6 +171,18 @@ export const useFileUpload = (file: File | null) => {
         }
     };
 
+    const cancelUpload = async () => {
+        if (!uploadId) return;
+        try {
+            await api.post(`/upload/abort-upload`, { uploadId });
+            setStatus('aborted');
+            await clearUploadState();
+            setIsPaused(false);
+        } catch (error) {
+            console.error('Abort Error:', error);
+        }
+    };
+
     return { 
         status, 
         progress, 
@@ -171,6 +190,10 @@ export const useFileUpload = (file: File | null) => {
         eta, 
         startUpload, 
         togglePause, 
-        isPaused 
+        cancelUpload,
+        isPaused,
+        uploadedBytes,
+        startUploadTime,
+        endUploadTime
     };
 };
